@@ -1,0 +1,169 @@
+<div class="container mt-5">
+  <div class="row">
+    <div class="col-md-8 offset-md-2">
+      <h1>
+        <i class="fas fa-exchange-alt"></i> Transferência entre Beneficiários
+      </h1>
+
+      <!-- Loading State -->
+      <div *ngIf="loading" class="alert alert-info">
+        <div class="spinner-border spinner-border-sm me-2" role="status">
+          <span class="visually-hidden">Carregando...</span>
+        </div>
+        Carregando beneficiários...
+      </div>
+
+      <!-- Error State -->
+      <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle"></i> {{ error }}
+        <button type="button" class="btn-close" (click)="error = null"></button>
+      </div>
+
+      <!-- Form -->
+      <form *ngIf="!loading && beneficiarios.length > 0" [formGroup]="form" (ngSubmit)="onSubmit()"
+        class="needs-validation">
+
+        <!-- Info Box -->
+        <div class="alert alert-info">
+          <i class="fas fa-lock"></i>
+          <strong>Segurança:</strong>
+          Esta transferência utiliza <strong>Locking Otimista</strong> para garantir
+          consistência de dados em caso de modificações concorrentes.
+        </div>
+
+        <!-- Origem -->
+        <div class="mb-3">
+          <label for="fromId" class="form-label">
+            Transferir De <span class="text-danger">*</span>
+          </label>
+          <select
+            class="form-select"
+            id="fromId"
+            formControlName="fromId"
+            [class.is-invalid]="hasError('fromId', 'required')"
+            [disabled]="submitting"
+          >
+            <option value="">-- Selecione um beneficiário --</option>
+            <option *ngFor="let b of beneficiarios" [value]="b.id">
+              {{ b.nome }} ({{ formatarValor(b.valor) }})
+            </option>
+          </select>
+          <div class="invalid-feedback d-block" *ngIf="hasError('fromId', 'required')">
+            Selecione o beneficiário de origem
+          </div>
+        </div>
+
+        <!-- Saldo da Origem -->
+        <div *ngIf="saldoOrigem !== null" class="mb-3">
+          <div class="alert alert-secondary">
+            <strong>Saldo Disponível:</strong> {{ formatarValor(saldoOrigem) }}
+          </div>
+        </div>
+
+        <!-- Destino -->
+        <div class="mb-3">
+          <label for="toId" class="form-label">
+            Transferir Para <span class="text-danger">*</span>
+          </label>
+          <select
+            class="form-select"
+            id="toId"
+            formControlName="toId"
+            [class.is-invalid]="hasError('toId', 'required')"
+            [disabled]="submitting || !form.get('fromId')?.value"
+          >
+            <option value="">-- Selecione um beneficiário --</option>
+            <option *ngFor="let b of beneficiarios" [value]="b.id"
+              [disabled]="b.id == form.get('fromId')?.value">
+              {{ b.nome }} ({{ formatarValor(b.valor) }})
+            </option>
+          </select>
+          <div class="invalid-feedback d-block" *ngIf="hasError('toId', 'required')">
+            Selecione o beneficiário de destino
+          </div>
+        </div>
+
+        <!-- Valor -->
+        <div class="mb-4">
+          <label for="amount" class="form-label">
+            Valor <span class="text-danger">*</span>
+          </label>
+          <div class="input-group">
+            <span class="input-group-text">R$</span>
+            <input
+              type="number"
+              class="form-control"
+              id="amount"
+              formControlName="amount"
+              [class.is-invalid]="hasError('amount', 'required') || hasError('amount', 'min') || isSaldoInsuficiente()"
+              placeholder="0.00"
+              step="0.01"
+              min="0.01"
+              [disabled]="submitting"
+            />
+          </div>
+          <div class="invalid-feedback d-block" *ngIf="hasError('amount', 'required')">
+            Valor é obrigatório
+          </div>
+          <div class="invalid-feedback d-block" *ngIf="hasError('amount', 'min')">
+            Valor deve ser maior que zero
+          </div>
+          <div class="invalid-feedback d-block" *ngIf="isSaldoInsuficiente()">
+            Saldo insuficiente para esta transferência
+          </div>
+        </div>
+
+        <!-- Resumo -->
+        <div *ngIf="form.get('fromId')?.value && form.get('toId')?.value && form.get('amount')?.value"
+          class="card mb-4">
+          <div class="card-body">
+            <h5 class="card-title">Resumo da Transferência</h5>
+            <div class="row">
+              <div class="col-md-6">
+                <strong>De:</strong>
+                <p>{{ getBeneficiarioNome(form.get('fromId')?.value) }}</p>
+              </div>
+              <div class="col-md-6">
+                <strong>Para:</strong>
+                <p>{{ getBeneficiarioNome(form.get('toId')?.value) }}</p>
+              </div>
+            </div>
+            <hr />
+            <div class="text-center">
+              <strong>Valor:</strong>
+              <h4 class="text-success">{{ formatarValor(form.get('amount')?.value || 0) }}</h4>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botões -->
+        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+          <button type="button" class="btn btn-secondary" (click)="cancelar()" [disabled]="submitting">
+            <i class="fas fa-times"></i> Cancelar
+          </button>
+          <button type="submit" class="btn btn-success"
+            [disabled]="submitting || form.invalid || isSaldoInsuficiente()">
+            <span *ngIf="!submitting">
+              <i class="fas fa-check"></i> Transferir
+            </span>
+            <span *ngIf="submitting">
+              <span class="spinner-border spinner-border-sm me-2" role="status"
+                aria-hidden="true"></span>
+              Processando...
+            </span>
+          </button>
+        </div>
+
+      </form>
+
+      <!-- Empty State -->
+      <div *ngIf="!loading && beneficiarios.length === 0" class="alert alert-warning text-center">
+        <i class="fas fa-inbox"></i>
+        <p class="mt-2">Nenhum beneficiário ativo disponível para transferência</p>
+        <a href="/beneficios" class="btn btn-primary">
+          Voltar para Beneficiários
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

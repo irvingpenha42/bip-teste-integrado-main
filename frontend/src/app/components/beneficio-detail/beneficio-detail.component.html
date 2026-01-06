@@ -1,0 +1,108 @@
+<div class="container mt-5">
+  <div class="row">
+    <div class="col-md-8 offset-md-2">
+      <!-- Header -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+          <i class="fas fa-user-circle"></i> Detalhes do Beneficiário
+        </h1>
+        <button class="btn btn-secondary" (click)="voltar()">
+          <i class="fas fa-arrow-left"></i> Voltar
+        </button>
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="loading" class="alert alert-info">
+        <div class="spinner-border spinner-border-sm me-2" role="status">
+          <span class="visually-hidden">Carregando...</span>
+        </div>
+        Carregando beneficiário...
+      </div>
+
+      <!-- Error State -->
+      <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle"></i> {{ error }}
+        <button type="button" class="btn-close" (click)="error = null"></button>
+      </div>
+
+      <!-- Details Card -->
+      <div *ngIf="!loading && beneficio" class="card shadow-sm">
+        <div class="card-body">
+          <!-- Nome -->
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <h5 class="card-title">Nome</h5>
+              <p class="card-text">{{ beneficio.nome }}</p>
+            </div>
+            <div class="col-md-6">
+              <h5 class="card-title">Status</h5>
+              <p class="card-text">
+                <span [ngClass]="'badge ' + getStatusClass()">
+                  {{ getStatusText() }}
+                </span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Descrição -->
+          <div class="row mb-3">
+            <div class="col-md-12">
+              <h5 class="card-title">Descrição</h5>
+              <p class="card-text">
+                {{ beneficio.descricao || '(Sem descrição)' }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Saldo -->
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <h5 class="card-title">Saldo</h5>
+              <p class="card-text">
+                <span class="badge bg-success fs-6">
+                  {{ formatarValor(beneficio.valor) }}
+                </span>
+              </p>
+            </div>
+            <div class="col-md-6">
+              <h5 class="card-title">Versão (Locking)</h5>
+              <p class="card-text">
+                <small class="text-muted">v{{ beneficio.version }}</small>
+              </p>
+            </div>
+          </div>
+
+          <!-- ID -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <h5 class="card-title">ID</h5>
+              <p class="card-text">
+                <code>{{ beneficio.id }}</code>
+              </p>
+            </div>
+          </div>
+
+          <hr />
+
+          <!-- Botões de Ação -->
+          <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+            <button type="button" class="btn btn-danger" (click)="deletar()">
+              <i class="fas fa-trash"></i> Deletar
+            </button>
+            <button type="button" class="btn btn-primary" (click)="editar()">
+              <i class="fas fa-edit"></i> Editar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info Box -->
+      <div *ngIf="!loading && beneficio" class="alert alert-info mt-4">
+        <i class="fas fa-info-circle"></i>
+        <strong>Versão para Locking Otimista:</strong>
+        Usado para detectar modificações concorrentes durante transferências.
+      </div>
+    </div>
+  </div>
+</div>
+

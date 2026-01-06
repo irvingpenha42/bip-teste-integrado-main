@@ -1,0 +1,56 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/" routerLink="/beneficios">
+      <i class="fas fa-users"></i> {{ title }}
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+      aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/beneficios" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+            <i class="fas fa-list"></i> Beneficiários
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/transferencia" routerLinkActive="active">
+            <i class="fas fa-exchange-alt"></i> Transferência
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Notification -->
+<div *ngIf="notification" [ngClass]="'alert ' + getNotificationClass() + ' alert-dismissible fade show fixed-top mt-3'"
+  style="max-width: 500px; margin-left: auto; margin-right: auto; left: 0; right: 0; z-index: 1050;" role="alert">
+  <i [ngClass]="getNotificationIcon()" class="me-2"></i>
+  <strong>{{ notification.type === 'success' ? 'Sucesso!' : notification.type === 'error' ? 'Erro!' : notification.type === 'warning' ? 'Aviso!' : 'Informação' }}</strong>
+  {{ notification.message }}
+  <button type="button" class="btn-close" (click)="closeNotification()"></button>
+</div>
+
+<!-- Main Content -->
+<main>
+  <router-outlet></router-outlet>
+</main>
+
+<!-- Footer -->
+<footer class="bg-light py-4 mt-5 border-top">
+  <div class="container text-center">
+    <p class="text-muted">
+      <small>© 2024 Gerenciador de Beneficiários - Desafio Fullstack Integrado</small>
+    </p>
+    <p class="text-muted">
+      <small>
+        <a href="http://localhost:8080/swagger-ui.html" target="_blank" class="text-muted text-decoration-none">
+          📖 Ver Documentação API (Swagger)
+        </a>
+      </small>
+    </p>
+  </div>
+</footer>
+

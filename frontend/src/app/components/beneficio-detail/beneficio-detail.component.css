@@ -1,0 +1,44 @@
+.card {
+  border: none;
+  border-radius: 0.5rem;
+}
+
+.card-body {
+  padding: 2rem;
+}
+
+.card-title {
+  color: #495057;
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.5rem;
+}
+
+.card-text {
+  color: #212529;
+  font-size: 1rem;
+  margin-bottom: 0;
+}
+
+h1 {
+  color: #333;
+  font-weight: 600;
+}
+
+.badge {
+  padding: 0.5rem 0.75rem;
+}
+
+code {
+  background-color: #f8f9fa;
+  padding: 0.2rem 0.4rem;
+  border-radius: 0.25rem;
+}
+
+hr {
+  margin: 2rem 0;
+  border-top: 1px solid #dee2e6;
+}
+

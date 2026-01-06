@@ -1,0 +1,23 @@
+.table-responsive {
+  border-radius: 0.5rem;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.table {
+  margin-bottom: 0;
+}
+
+.btn-group-sm {
+  gap: 0.25rem;
+}
+
+.badge {
+  font-size: 0.875rem;
+  padding: 0.5rem 0.75rem;
+}
+
+h1 {
+  color: #333;
+  font-weight: 600;
+}
+
